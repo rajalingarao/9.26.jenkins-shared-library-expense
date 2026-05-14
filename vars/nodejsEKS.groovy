@@ -69,6 +69,11 @@ def call(Map configMap){
             stage('Deploy'){
                 steps{
                     script{
+                        sh """
+                          aws eks update-kubeconfig --region ${region} --name ${project}-dev
+                          kubectl create ns ${project} || true
+                          """
+
                         releaseExists = sh(script: "helm list -A --short | grep -w ${component} || true", returnStdout: true).trim()
                         if(releaseExists.isEmpty()){
                             echo "${component} not installed yet, first time installation"
